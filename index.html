@@ -46,14 +46,8 @@ body {
 .heart::after { left: -7px; top: 0; }
 
 @keyframes floatUp {
-    from {
-        transform: translateY(100vh) rotate(45deg);
-        opacity: 0;
-    }
-    to {
-        transform: translateY(-10vh) rotate(45deg);
-        opacity: 1;
-    }
+    from { transform: translateY(100vh) rotate(45deg); opacity: 0; }
+    to   { transform: translateY(-10vh) rotate(45deg); opacity: 1; }
 }
 
 .container {
@@ -63,12 +57,6 @@ body {
     text-align: center;
     box-shadow: 0 20px 45px rgba(0,0,0,0.25);
     z-index: 10;
-    animation: fadeIn 1s ease;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; transform: scale(0.9); }
-    to { opacity: 1; transform: scale(1); }
 }
 
 h1 {
@@ -80,10 +68,14 @@ h1 {
 .buttons {
     position: relative;
     height: 90px;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
 }
 
 button {
-    padding: 14px 32px;
+    width: 140px;
+    height: 48px;
     font-size: 17px;
     border-radius: 30px;
     border: none;
@@ -94,33 +86,24 @@ button {
 #yesBtn {
     background: #e63946;
     color: white;
-    margin-right: 20px;
 }
 
 #yesBtn:hover {
-    transform: scale(1.1);
+    transform: scale(1.08);
     background: #d62828;
 }
 
 #noBtn {
     background: #ced4da;
     color: #333;
-    position: fixed;
-    border-radius: 30px;
-    pointer-events: auto;
     animation: floatCrazy 1.8s ease-in-out infinite;
-    transition:
-        left 0.25s ease-out,
-        top 0.25s ease-out,
-        transform 0.25s ease-out;
 }
 
 @keyframes floatCrazy {
-    0%   { transform: translateY(0) rotate(0deg); }
-    50%  { transform: translateY(-10px) rotate(2deg); }
-    100% { transform: translateY(0) rotate(-2deg); }
+    0%   { transform: translateY(0); }
+    50%  { transform: translateY(-6px); }
+    100% { transform: translateY(0); }
 }
-
 </style>
 </head>
 
@@ -136,71 +119,67 @@ for (let i = 0; i < 40; i++) {
     heart.className = "heart";
     heart.style.left = Math.random() * 100 + "vw";
     heart.style.animationDuration = (Math.random() * 4 + 3) + "s";
-    heart.style.width = heart.style.height = (Math.random() * 10 + 10) + "px";
     document.body.appendChild(heart);
 }
 </script>
 
 <div class="container" id="box">
-    <h1>Meesha! 💖<br>Will you be my Valentine?</h1>
+    <h1 id="valentineName">Meesha! 💖<br>Will you be my Valentine?</h1>
     <div class="buttons">
         <button id="yesBtn" onclick="yesClicked()">Yes 😍</button>
         <button id="noBtn">No 🙈</button>
     </div>
 </div>
 
-<!-- CONFETTI LIBRARY -->
+<!-- CONFETTI -->
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
 <script>
 const noBtn = document.getElementById("noBtn");
-const yesBtn = document.getElementById("yesBtn");
 
-// ---------- NO BUTTON LOGIC ----------
-teleportNo();
+/* 🔥 GET NAME FROM URL */
+const params = new URLSearchParams(window.location.search);
+const name = params.get("name");
 
+if (name) {
+    document.getElementById("valentineName").innerHTML =
+        decodeURIComponent(name) + "! 💖<br>Will you be my Valentine?";
+}
+
+// 🔥 Controlled escape
 function teleportNo() {
-    const padding = 40;
+    noBtn.style.position = "fixed";
 
-    const maxX = window.innerWidth - noBtn.offsetWidth - padding;
-    const maxY = window.innerHeight - noBtn.offsetHeight - padding;
+    const margin = 80;
 
-    const x = Math.random() * maxX;
-    const y = Math.random() * maxY;
+    const maxX = window.innerWidth - noBtn.offsetWidth - margin;
+    const maxY = window.innerHeight - noBtn.offsetHeight - margin;
+
+    const x = Math.random() * (maxX - margin) + margin;
+    const y = Math.random() * (maxY - margin) + margin;
 
     noBtn.style.left = x + "px";
     noBtn.style.top = y + "px";
 }
 
-// Proximity detection ONLY for No button
 noBtn.addEventListener("mouseenter", teleportNo);
 noBtn.addEventListener("mousemove", teleportNo);
-
-// Extra evil for mobile
 noBtn.addEventListener("touchstart", teleportNo);
 
-// Disable click completely
-noBtn.addEventListener("click", (e) => {
+noBtn.addEventListener("click", e => {
     e.preventDefault();
     e.stopPropagation();
 });
 
-// ---------- YES BUTTON LOGIC ----------
 function yesClicked() {
-    // 🎵 Play music
-    const music = document.getElementById("bgMusic");
-    if (music) music.play();
+    document.getElementById("bgMusic").play();
 
-    // 🎆 Confetti
-    if (window.confetti) {
-        confetti({
-            particleCount: 220,
-            spread: 120,
-            origin: { y: 0.6 }
-        });
-    }
+    confetti({
+        particleCount: 220,
+        spread: 120,
+        origin: { y: 0.6 }
+    });
 
-    // 💖 Success message
     document.getElementById("box").innerHTML = `
         <h1>Yaaaay! 💕🥰</h1>
         <p style="font-size:18px;color:#555;">
